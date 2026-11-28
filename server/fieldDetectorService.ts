@@ -6,6 +6,7 @@
 
 import type { FormField } from "@shared/schema";
 import axios, { AxiosError } from "axios";
+import FormData from "form-data";
 
 // ============================================================================
 // Configuration
@@ -183,22 +184,21 @@ export async function detectFormFields(
     throw new Error("Field Detector Service is not available");
   }
 
-  const FormData = require("form-data");
-  const form = new FormData();
-  form.append("file", pdfBuffer, {
-    filename: "document.pdf",
-    contentType: "application/pdf",
-  });
-
-  // Add detection options to form
-  if (options.method) form.append("method", options.method);
-  if (options.confidenceThreshold !== undefined)
-    form.append("confidence_threshold", options.confidenceThreshold);
-  if (options.includeLabels !== undefined) form.append("include_labels", options.includeLabels);
-  if (options.extractInitials !== undefined)
-    form.append("extract_initials", options.extractInitials);
-
   return executeWithRetry(async () => {
+    const form = new FormData();
+    form.append("file", pdfBuffer, {
+      filename: "document.pdf",
+      contentType: "application/pdf",
+    });
+
+    // Add detection options to form
+    if (options.method) form.append("method", options.method);
+    if (options.confidenceThreshold !== undefined)
+      form.append("confidence_threshold", String(options.confidenceThreshold));
+    if (options.includeLabels !== undefined) form.append("include_labels", String(options.includeLabels));
+    if (options.extractInitials !== undefined)
+      form.append("extract_initials", String(options.extractInitials));
+
     const response = await axios.post<DetectionResult>(
       `${DETECTOR_SERVICE_URL}/detect/fields`,
       form,
@@ -223,14 +223,13 @@ export async function detectCheckboxes(pdfBuffer: Buffer): Promise<DetectedField
     throw new Error("Field Detector Service is not available");
   }
 
-  const FormData = require("form-data");
-  const form = new FormData();
-  form.append("file", pdfBuffer, {
-    filename: "document.pdf",
-    contentType: "application/pdf",
-  });
-
   return executeWithRetry(async () => {
+    const form = new FormData();
+    form.append("file", pdfBuffer, {
+      filename: "document.pdf",
+      contentType: "application/pdf",
+    });
+
     const response = await axios.post<{ fields: DetectedField[] }>(
       `${DETECTOR_SERVICE_URL}/detect/checkboxes`,
       form,
@@ -255,14 +254,13 @@ export async function detectSignatureZones(pdfBuffer: Buffer): Promise<DetectedF
     throw new Error("Field Detector Service is not available");
   }
 
-  const FormData = require("form-data");
-  const form = new FormData();
-  form.append("file", pdfBuffer, {
-    filename: "document.pdf",
-    contentType: "application/pdf",
-  });
-
   return executeWithRetry(async () => {
+    const form = new FormData();
+    form.append("file", pdfBuffer, {
+      filename: "document.pdf",
+      contentType: "application/pdf",
+    });
+
     const response = await axios.post<{ fields: DetectedField[] }>(
       `${DETECTOR_SERVICE_URL}/detect/signatures`,
       form,
@@ -308,7 +306,7 @@ export async function getDetectionCapabilities(): Promise<DetectionCapabilities>
  * Calculates Intersection over Union (IoU) between two bounding boxes
  * Boxes are in format [x, y, width, height] normalized 0-1
  */
-function calculateIoU(box1: [number, number, number, number], box2: [number, number, number, number]): number {
+function calculateIoU(box1: number[], box2: number[]): number {
   const [x1, y1, w1, h1] = box1;
   const [x2, y2, w2, h2] = box2;
 
@@ -342,72 +340,45 @@ function calculateIoU(box1: [number, number, number, number], box2: [number, num
 }
 
 /**
- * Merge auto-detected fields with OCR-extracted fields
- * Deduplicates by IoU (Intersection over Union) threshold
- * Detected fields take precedence when merging type information
+ * Preserve extracted fields (including native AcroForm identity).
+ * Detector coordinates are zero-based pages and fractions; FormField uses
+ * one-based pages and percent coordinates. Add only non-overlapping detections.
  */
 export function mergeDetectedWithOCR(
   detected: DetectedField[],
   ocrFields: FormField[],
   iouThreshold: number = 0.5
 ): FormField[] {
-  const merged: FormField[] = [];
-  const matchedOCRIndexes = new Set<number>();
-
-  // First, add all detected fields, enhanced with OCR data where available
-  for (const detectedField of detected) {
-    // Try to find matching OCR field by IoU
-    let bestOCRMatch: (FormField & { index: number }) | undefined;
-    let bestIoU = 0;
-
-    for (let i = 0; i < ocrFields.length; i++) {
-      if (matchedOCRIndexes.has(i)) continue; // Skip already matched OCR fields
-
-      const ocrField = ocrFields[i];
-      if (ocrField.page !== detectedField.page) continue;
-
-      const iou = calculateIoU(detectedField.bbox, ocrField.bbox);
-
-      if (iou > bestIoU) {
-        bestIoU = iou;
-        bestOCRMatch = { ...ocrField, index: i };
-      }
-    }
-
-    // Create merged field
-    const mergedField: FormField = {
-      id: bestOCRMatch?.id || `detected_${detectedField.page}_${detectedField.bbox[0]}_${detectedField.bbox[1]}`,
-      label: bestOCRMatch?.label || detectedField.label || "",
-      type: mapDetectionTypeToFormField(detectedField.fieldType),
-      page: detectedField.page,
-      bbox: detectedField.bbox,
-      confidence: Math.round(detectedField.confidence * 100),
-      value: bestOCRMatch?.value || "",
-      required: detectedField.fieldType === "signature",
-    };
-
-    merged.push(mergedField);
-
-    // Mark OCR field as matched if IoU exceeds threshold
-    if (bestIoU >= iouThreshold && bestOCRMatch) {
-      matchedOCRIndexes.add(bestOCRMatch.index);
-    }
+  const merged = [...ocrFields];
+  const ids = new Set(ocrFields.map(field => field.id));
+  for (const [index, field] of detected.entries()) {
+    if (!Number.isInteger(field.page) || field.page < 0 ||
+        !Array.isArray(field.bbox) || field.bbox.length !== 4 ||
+        !field.bbox.every(v => Number.isFinite(v) && v >= 0 && v <= 1) ||
+        field.bbox[2] <= 0 || field.bbox[3] <= 0 ||
+        !Number.isFinite(field.confidence) || field.confidence < 0 || field.confidence > 1) continue;
+    const page = field.page + 1;
+    const bbox = field.bbox.map(v => v * 100);
+    if (merged.some(existing => {
+      if (existing.page !== page) return false;
+      if (calculateIoU(bbox, existing.bbox) >= iouThreshold) return true;
+      // Small OCR artifacts (letters, check marks) inside an actual AcroForm
+      // widget must not become a second editable field.
+      const [x, y, w, h] = existing.bbox;
+      return !!existing.acroName && bbox[0] >= x && bbox[1] >= y &&
+        bbox[0] + bbox[2] <= x + w && bbox[1] + bbox[3] <= y + h;
+    })) continue;
+    let id = "detected_" + page + "_" + index;
+    while (ids.has(id)) id += "_";
+    ids.add(id);
+    merged.push({
+      id, page, bbox, label: field.label || "",
+      type: mapDetectionTypeToFormField(field.fieldType),
+      confidence: Math.round(field.confidence * 100),
+      value: "", required: field.fieldType === "signature",
+    });
   }
-
-  // Add unmatched OCR fields
-  for (let i = 0; i < ocrFields.length; i++) {
-    if (!matchedOCRIndexes.has(i)) {
-      merged.push(ocrFields[i]);
-    }
-  }
-
-  // Sort by page then by y-position
-  merged.sort((a, b) => {
-    if (a.page !== b.page) return a.page - b.page;
-    return (a.bbox?.[1] || 0) - (b.bbox?.[1] || 0);
-  });
-
-  return merged;
+  return merged.sort((a, b) => a.page - b.page || (a.bbox?.[1] || 0) - (b.bbox?.[1] || 0));
 }
 
 // ============================================================================

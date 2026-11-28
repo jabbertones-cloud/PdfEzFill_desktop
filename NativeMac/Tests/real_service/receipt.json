@@ -1,0 +1,92 @@
+{
+  "scope": "Real isolated PDF desktop service and Swift client; no production license activation, release signing or deployment",
+  "prior_head": "99ed0d60aa364fd9553f906f578797784f2530d6",
+  "backend_baseline": "be43dc0ffaf0e8d64e6c7e3bb54d2b90a6ee22c1",
+  "donor": "https://github.com/jabbertones-cloud/PdfEzFill/blob/0495490fb6db7b5fe5aadaededf4f06049252a7c/server/python/ocr_service.py",
+  "donor_blob": "54ab6ac92e4726f0fad587a0fdc51ed022c0f1ec",
+  "donor_license": "MIT (same-owner repository)",
+  "prior_research": "https://github.com/jabbertones-cloud/smat-research/blob/main/business/pdfezfill-repair/lane-ACCEPT.md",
+  "fabric_job": "3df08c86-1600-4392-89b1-ddf3c7fa3ae6",
+  "fabric_limit": "No measured promotion from research job; direct code and real integration witness establish observed results.",
+  "grm": "Targeted TaskMap no qualified detector card; direct same-owner donor verified.",
+  "apple": "WWDC2021-10095 and Swift app audit consulted; direct Apple API fetch failed. No new Apple APIs added.",
+  "baseline": {
+    "detector": "HTTP 500 from incompatible path/bytes call; native form timed out",
+    "trial": "With auto-detection disabled, third eligible form autofill returned HTTP 402; manual fill and all three exports worked"
+  },
+  "candidate": {
+    "mode": "candidate",
+    "backend_sha256": "439ff71b8b6b1934b3fca79084925c8c2b2408a6bb2cd0d091b71aa625c3ca59",
+    "swift_client_sources": {
+      "DesktopServiceModels": "1da2f5ae6bd79de48bfbcddbf5cde9d9b4f42f902aeeeaf204f96962f359d166",
+      "DesktopHTTP": "682263f3b26b6b914a3212e44b91797deb81e8040a23ff764db51735552f4429",
+      "DesktopFormsClient": "46b68ff8e19c5c8eb15e0cf7a483f4b74dde367a64d7b5a428135f127c2dcbf1",
+      "DesktopUpload": "8fc397f56d7a4d23fc99c80a61614f1d6d3c4fa745afeb276285b07d6eacd476"
+    },
+    "input_unchanged": true,
+    "real_form_count": 3,
+    "license_rows": 0,
+    "autofill_boundary_checks": 5,
+    "detector_endpoint_checks": 6,
+    "native_fields_per_document": 6,
+    "records": [
+      {
+        "document": 1,
+        "expected_fields": {
+          "First Name": "Native 1",
+          "Last Name": "Preserve me",
+          "City": "Tempe"
+        },
+        "independent_pypdf_match": true,
+        "pages": 1,
+        "sha256": "76a8969a1aa043be3f675e757e9b50d18e0fe5a88ff3c29987193fa36e07aeb7",
+        "status": "completed",
+        "ocr_confidence": 95.0,
+        "processing_details": null
+      },
+      {
+        "document": 2,
+        "expected_fields": {
+          "First Name": "Native 2",
+          "Last Name": "Preserve me",
+          "City": "Tempe"
+        },
+        "independent_pypdf_match": true,
+        "pages": 1,
+        "sha256": "195a79d53f894cec65c02b48958e18dcbd441c24aeac428b89f7f45983079604",
+        "status": "completed",
+        "ocr_confidence": 95.0,
+        "processing_details": null
+      },
+      {
+        "document": 3,
+        "expected_fields": {
+          "First Name": "Native 3",
+          "Last Name": "Preserve me",
+          "City": "Tempe"
+        },
+        "independent_pypdf_match": true,
+        "pages": 1,
+        "sha256": "14bb25f13241a10b85cabdea865949ae18184d76874f62623b75168356d89ad1",
+        "status": "completed",
+        "ocr_confidence": 95.0,
+        "processing_details": null
+      }
+    ],
+    "sidecar_log_sha256": "8b5f92ca230e97bb416b90b0387a786e7db2ede97d2a68f5adf57dd3a67f1a47",
+    "backend_log_sha256": "223cd422eadeca69c13418a22e4d972eaeae57c1b370b15278403c91e43e0581"
+  },
+  "retry_test": "Passed one Node test covering preserved native identity, coordinate normalization, duplicate/invalid detection rejection and three endpoints with first request HTTP 503 then complete multipart retry.",
+  "limitations": "Python sidecar dependencies from existing M3 venv, CommonForms not installed; OpenCV exercised. Electron renderer static HTML was test-only. Real positive license activation, standalone native packaging and full app regression remain unverified.",
+  "changed_source_sha256": {
+    "server/python/ocr_service.py": "7c888ae84be8bb01d6f762ed0c74234e9f08430f2b81a2ef5adeb8345b761d4d",
+    "server/fieldDetectorService.ts": "4da26c5cc429c52dd4d8ff6064755bf6d7c932ae54c2ab7f596dbd7712b29387",
+    "server/desktopAuth.ts": "ad55a599478f2a569589159d90b3e05a42348d7e02656c172c4dfeb448a77eab",
+    "server/routes.ts": "865761f02850e8e67fdea7ad794e7676b878202f185891c5f0dcb4d5e5bc45cc",
+    "package.json": "797ffb25539e87f4d40c2e40b4f4f18935b7986750fdc9af4fc733ffb7eda583",
+    "package-lock.json": "1a3a901047c616c7dfb2044d850757e3110e314aed7570e443862c663e5ab07e",
+    "NativeMac/Tests/real_service/main.swift": "7eb22730ba55657803d3322a1a572bad748e4ee929eafb93f68d6898a5338245",
+    "NativeMac/Tests/real_service/verify.py": "a39bd0530c2cec9f899355d4243f389ad3731eba138db11c14ef99f6a78779fd",
+    "NativeMac/Tests/real_service/detector.test.ts": "5e457ba52f880cba93c4c420f7680ca4bcfb230123629b8ecdc1bcffcfa57deb"
+  }
+}

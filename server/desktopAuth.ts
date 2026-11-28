@@ -88,6 +88,21 @@ export function requireAdmin(_req: Request, _res: Response, next: NextFunction):
 //   allowance (see isFormWithinTrial), so a trial user can finish fills
 //   1-3 end to end even though the 3rd success exhausts the count.
 export function requireFillEntitlement(req: Request, res: Response, next: NextFunction): void {
+  return checkFillEntitlement(req, res, next, req.params.formId);
+}
+
+export function requireAutofillEntitlement(req: Request, res: Response, next: NextFunction): void {
+  const formId = req.body?.formId;
+  if (typeof formId !== "string" || !formId.trim() || formId.length > 100) {
+    res.status(400).json({ message: "Form ID is required" });
+    return;
+  }
+  // Same existing-form gate as the fill chain; route-level ownership checks
+  // still apply. This does not authorize creation of another trial document.
+  return checkFillEntitlement(req, res, next, formId);
+}
+
+function checkFillEntitlement(req: Request, res: Response, next: NextFunction, formId?: string): void {
   (req as any).user = LOCAL_USER;
 
   const license = getLicenseInfo();
@@ -95,7 +110,6 @@ export function requireFillEntitlement(req: Request, res: Response, next: NextFu
     return next();
   }
 
-  const formId = (req.params as any)?.formId as string | undefined;
   const allowed = formId
     ? isFormWithinTrial(formId)
     : getTrialUsageCount() + getPendingFormCount() < TRIAL_LIMIT;
