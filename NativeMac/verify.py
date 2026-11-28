@@ -51,6 +51,8 @@ def test(work):
     elif app=="PdfEzFill_desktop":
         fixture=work/"fixture.pdf";fixture.write_bytes(base64.b64decode((HERE/"Tests/fixture.pdf.b64").read_text()));before=hashlib.sha256(fixture.read_bytes()).hexdigest()
         probe(work,"pdf",["Sources/PDFInspection.swift"],"Tests/main.swift",[fixture]);assert hashlib.sha256(fixture.read_bytes()).hexdigest()==before
+        compile_swift(["Sources/DesktopServiceModels.swift","Sources/DesktopHTTP.swift","Sources/DesktopFormsClient.swift","Sources/DesktopUpload.swift","Tests/licensed/main.swift"],work/"licensed")
+        run([sys.executable,HERE/"Tests/licensed/fixture.py",work/"licensed",fixture,work/"filled.pdf"],timeout=45)
     elif app=="desktop-aicc":
         compile_swift(["Sources/Pipeline.swift","Tests/main.swift"],work/"get")
         compile_swift(["Sources/Pipeline.swift","Sources/LocalCampaign.swift","Tests/campaign/main.swift"],work/"action")
