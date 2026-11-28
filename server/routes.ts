@@ -5,7 +5,7 @@ import multer from "multer";
 import { generateApiToken } from "./desktopAuth.js";
 import { randomUUID } from "crypto";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated, optionalAuth, requireFillEntitlement } from "./desktopAuth.js";
+import { setupAuth, isAuthenticated, optionalAuth, requireFillEntitlement, requireAutofillEntitlement } from "./desktopAuth.js";
 import { stripeService } from "./stripeService";
 import { getStripePublishableKey } from "./stripeClient";
 import { formFieldSchema, fieldOverrideSchema, type FormField, type FieldOverride, planConfigs, type PlanType } from "@shared/schema";
@@ -415,7 +415,7 @@ export async function registerRoutes(
   });
 
   // ============ AUTOFILL ROUTES (2025 Smart Mapping) ============
-  app.post("/api/autofill/suggestions", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/autofill/suggestions", requireAutofillEntitlement, async (req: Request, res: Response) => {
     try {
       const userId = getUserId(req)!;
       const { formId, profileId } = req.body;
@@ -467,7 +467,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/autofill/apply", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/autofill/apply", requireAutofillEntitlement, async (req: Request, res: Response) => {
     try {
       const userId = getUserId(req)!;
       const { formId, profileId, overwriteExisting = false } = req.body;

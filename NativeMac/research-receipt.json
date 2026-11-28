@@ -1,0 +1,67 @@
+{
+  "scope": "native candidate, not release parity",
+  "baseline": "be43dc0ffaf0e8d64e6c7e3bb54d2b90a6ee22c1",
+  "platform_apis_and_existing_contracts": [
+    "https://developer.apple.com/documentation/pdfkit",
+    "https://github.com/jabbertones-cloud/PdfEzFill_desktop/blob/be43dc0ffaf0e8d64e6c7e3bb54d2b90a6ee22c1/server/desktopAuth.ts"
+  ],
+  "smat_research": "HUMAN-FINISH-LOOPS-20261110.md; fleet-ops issue 168",
+  "githubresearch": "per-app CLI cards/library/taskmap queries; no qualified Swift donor",
+  "expert": "AppDev Atlas swift_app_audit; focused primary docs for State and URLSession; specialized SMAT expert invocation not established",
+  "fabric_jobs": "e351689d-5c89-4405-8820-91b90cf9a000",
+  "fabric_limit": "structural donor coverage and NotebookLM insufficient",
+  "local_build": {
+    "build_exit": 0,
+    "test_exit": 0,
+    "test_output": "RESULT 5/5\n",
+    "binary_sha256": "ce97226e2f15363675acc28f4d2b9e5526edcf152afaefb93daaaac48a871d8a",
+    "sources": {
+      "Sources/App.swift": "298cbb9b6258550d215f2cff79d59993947f9631e8149e70aa3dfaa234000b5f",
+      "Sources/NativePicker.swift": "0b1f8bf65e6a35265fefb76e8dad5cb622f4ddba69101b5260eb84b7722f1297",
+      "Sources/PDFInspection.swift": "bf2f705aa365a64cb836ca3e50beab049bd190219357dce1bf37085eaed74a51",
+      "Sources/PDFPreview.swift": "1b659a721517f5359c66277764d01b7c86e987a61f76f061607f76ce584f682f",
+      "Sources/DocumentReview.swift": "6853e1e9825f440926eb4b2ab96edb0148a529375b592cd1b957663887fa63f0",
+      "Tests/main.swift": "a237925af2fda81ddc385476be90468609765c4d387240ea5ec78be7337189ae"
+    },
+    "fixture_unchanged": true
+  },
+  "extra_tests": {},
+  "local_launch": {
+    "bundle": "/Users/tatsheen/Projects/smat-apple-fleet-research-20261128/electron-native-migration/native-test-bundles/PdfEzFill Native Test.app",
+    "identifier": "com.smatdesign.nativewitness.pdfezfill",
+    "signature": "ad hoc, local test only",
+    "binary_sha256_after_sign": "f9eed6a345b44136bdf4d491b4230afa20b0b512ce0b7546388bfad0c4966c38",
+    "launch_request_exit": 0
+  },
+  "visible_window_evidence": "com.smatdesign.nativewitness.pdfezfill 16787 finishedLaunching true visibleWindowCount 1",
+  "release": "not merged or deployed; ad-hoc test builds only",
+  "wave3": {
+    "scope": "Native upload, profile autofill, field review, save, generate and export through the existing license-gated loopback API. Synthetic HTTP fixture only; no actual license activation, real desktop sidecar, OCR, signatures/templates/batch parity or production data tested.",
+    "checks": "20/20 (5 PDF inspection, 11 synthetic licensed HTTP, 4 independent fixture readback)",
+    "sdk": "M3 arm64, macOS 14 target, local ad-hoc test bundle",
+    "refs": [
+      "https://github.com/jabbertones-cloud/PdfEzFill_desktop/blob/be43dc0ffaf0e8d64e6c7e3bb54d2b90a6ee22c1/server/routes.ts",
+      "https://github.com/jabbertones-cloud/PdfEzFill_desktop/blob/be43dc0ffaf0e8d64e6c7e3bb54d2b90a6ee22c1/shared/schema-sqlite.ts"
+    ],
+    "fabric_job": "3df08c86-1600-4392-89b1-ddf3c7fa3ae6",
+    "fabric_status": "queued at research start; not measured evidence",
+    "grm": "targeted taskmaps had no qualified Swift donor",
+    "expert": "AppDev Atlas audit and existing source inspection; specialist live expert not established",
+    "source_hashes": {
+      "Sources/AnswerEditor.swift": "90878d63567a7f59eb8e396ab36c73813702d5e249ae776a4c4d0216fbd9b1b7",
+      "Sources/App.swift": "3ed3244c02f3af3072c3fda22a7b95fdbb068863403853bcf77a628739780f41",
+      "Sources/DesktopFormsClient.swift": "46b68ff8e19c5c8eb15e0cf7a483f4b74dde367a64d7b5a428135f127c2dcbf1",
+      "Sources/DesktopHTTP.swift": "682263f3b26b6b914a3212e44b91797deb81e8040a23ff764db51735552f4429",
+      "Sources/DesktopServiceModels.swift": "1da2f5ae6bd79de48bfbcddbf5cde9d9b4f42f902aeeeaf204f96962f359d166",
+      "Sources/DesktopUpload.swift": "8fc397f56d7a4d23fc99c80a61614f1d6d3c4fa745afeb276285b07d6eacd476",
+      "Sources/LicensedFormsModel.swift": "30822ae26b26bf0fb8d08d0e76f301f0f4e0b19545ea88676e43c980c5b4e8b0",
+      "Sources/LicensedFormsView.swift": "fc878d2fb094d8f0bc5a7797ef3bd25b40afdab403caafbb0fd9377e19a161e2",
+      "Tests/licensed/fixture.py": "6862ad400b2ad21bdfd7d2ea6a2b27d3c4b3e4a01b3201598c3343d501bfbf35",
+      "Tests/licensed/main.swift": "5eacf6165c0a5eb7a6177c7fffae67b9a009655ed57e1cbc7c0f1b39cff3f356",
+      "verify.py": "4c3e2fc68eebbf250f3d91b09d423236e7f98ff66ac821781280c1a8008e9841"
+    },
+    "verification_log_sha256": "88171e780aff0d8621922a7373a1635db40004292ad062ed9a305ac53282d53a",
+    "release": "candidate only, no signed distribution",
+    "targeted_swift_scan": "Initial R-SW4 warning was ordinary unary negation, not an IUO. Explicit return added and complete harness rerun."
+  }
+}

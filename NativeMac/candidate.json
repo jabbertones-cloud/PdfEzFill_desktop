@@ -1,0 +1,8 @@
+{
+  "app": "PdfEzFill_desktop",
+  "name": "PdfEzFill",
+  "slug": "pdfezfill",
+  "baseline": "be43dc0ffaf0e8d64e6c7e3bb54d2b90a6ee22c1",
+  "min_macos": "14.0",
+  "release": false
+}

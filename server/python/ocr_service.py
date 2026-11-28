@@ -533,23 +533,94 @@ except ImportError:
     logger.warning("Field detector not available. Install with: pip install commonforms ultralytics")
 
 
+def _serialize_detected(field) -> dict:
+    """Serialize a DetectedField to the Node client's contract
+    (server/fieldDetectorService.ts DetectedField: camelCase keys)."""
+    return {
+        "fieldType": field.field_type,
+        "bbox": list(field.bbox),
+        "confidence": field.confidence,
+        "state": field.state,
+        "label": field.label,
+        "subtype": field.subtype,
+        "page": field.page,
+    }
+
+
+def _run_detector(file_bytes: bytes, filename: str, only_type: str | None = None) -> dict:
+    """Run the FieldDetector on uploaded bytes.
+
+    The detector's real API is synchronous and path-based:
+    detect_all(path) -> {page_index: [DetectedField]}. The upload is
+    written to a temp file, detected, and flattened into the HTTP
+    contract ({fields, pageCount, detectionMethod, processingTimeMs}).
+    """
+    import os
+    import tempfile
+    import time
+
+    start = time.time()
+    suffix = os.path.splitext(filename or "document.pdf")[1].lower() or ".pdf"
+    if suffix not in {".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp"}:
+        raise HTTPException(status_code=400, detail="Unsupported detection file type")
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+            tmp.write(file_bytes)
+            tmp_path = tmp.name
+        by_page = _field_detector.detect_all(tmp_path)
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+
+    if not by_page:
+        raise HTTPException(status_code=422, detail="Unable to decode document for field detection")
+
+    fields = []
+    sources = set()
+    for page in sorted(by_page.keys()):
+        for f in by_page[page]:
+            if only_type is not None and f.field_type != only_type:
+                continue
+            sources.add(f.source)
+            fields.append(_serialize_detected(f))
+
+    if "commonforms" in sources and sources & {"opencv", "merged"}:
+        method = "hybrid"
+    elif "commonforms" in sources:
+        method = "commonforms"
+    else:
+        method = "opencv"
+
+    return {
+        "fields": fields,
+        "pageCount": len(by_page),
+        "detectionMethod": method,
+        "processingTimeMs": (time.time() - start) * 1000.0,
+    }
+
+
 @app.post("/detect/fields")
 async def detect_fields(file: UploadFile = File(...)):
     """Auto-detect all form fields (checkboxes, signatures, text inputs)
 
-    Returns:
+    Returns the DetectionResult contract consumed by
+    server/fieldDetectorService.ts:
         {
-            "success": bool,
             "fields": [
                 {
-                    "type": "checkbox|signature|text|radio|date|initial",
+                    "fieldType": "checkbox|signature|text_input|radio|date|initial",
                     "bbox": [x, y, width, height],
                     "confidence": float,
-                    "label": str (optional)
+                    "state": str | None,
+                    "label": str | None,
+                    "subtype": str | None,
+                    "page": int
                 }
             ],
-            "detection_method": "commonforms|opencv|fallback",
-            "processing_time_ms": float
+            "pageCount": int,
+            "detectionMethod": "commonforms|opencv|hybrid",
+            "processingTimeMs": float
         }
     """
     if not DETECTION_AVAILABLE:
@@ -560,9 +631,10 @@ async def detect_fields(file: UploadFile = File(...)):
         if not file_bytes:
             raise HTTPException(status_code=400, detail="Empty file")
 
-        result = await _field_detector.detect_all(file_bytes, file.filename or "document.pdf")
-        return result
+        return await asyncio.to_thread(_run_detector, file_bytes, file.filename or "document.pdf")
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Field detection failed: {e}", exc_info=True)
         raise HTTPException(status_code=500, detail=f"Field detection failed: {str(e)}")
@@ -594,12 +666,17 @@ async def detect_checkboxes(file: UploadFile = File(...)):
         if not file_bytes:
             raise HTTPException(status_code=400, detail="Empty file")
 
-        fields = await _field_detector.detect_checkboxes_only(file_bytes)
+        result = await asyncio.to_thread(
+            _run_detector, file_bytes, file.filename or "document.pdf", "checkbox"
+        )
         return {
             "success": True,
-            "fields": [f.dict() for f in fields]
+            "fields": result["fields"],
+            "processing_time_ms": result["processingTimeMs"],
         }
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Checkbox detection failed: {e}", exc_info=True)
         raise HTTPException(status_code=500, detail=f"Checkbox detection failed: {str(e)}")
@@ -631,12 +708,17 @@ async def detect_signatures(file: UploadFile = File(...)):
         if not file_bytes:
             raise HTTPException(status_code=400, detail="Empty file")
 
-        fields = await _field_detector.detect_signatures_only(file_bytes)
+        result = await asyncio.to_thread(
+            _run_detector, file_bytes, file.filename or "document.pdf", "signature"
+        )
         return {
             "success": True,
-            "fields": [f.dict() for f in fields]
+            "fields": result["fields"],
+            "processing_time_ms": result["processingTimeMs"],
         }
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Signature detection failed: {e}", exc_info=True)
         raise HTTPException(status_code=500, detail=f"Signature detection failed: {str(e)}")
